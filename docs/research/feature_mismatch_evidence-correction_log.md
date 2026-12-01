@@ -219,3 +219,13 @@ INFO:     127.0.0.1:63274 - "GET / HTTP/1.1" 200 OK
 INFO:     127.0.0.1:63274 - "GET /favicon.ico HTTP/1.1" 404 Not Found
 INFO:     127.0.0.1:64583 - "POST /predict HTTP/1.1" 200 OK
 INFO:     127.0.0.1:64587 - "POST /predict HTTP/1.1" 200 OK
+
+## Current pipeline note
+
+The command output above records the previous 26-feature pipeline and is
+preserved as historical evidence. The current pipeline removes
+`brand_keyword_count` and the domain-policy override, replacing them with
+contextual brand features: `official_brand_domain`, `brand_in_hostname`,
+`brand_in_path`, `brand_in_query`, `brand_domain_mismatch`, and
+`brand_lookalike`. The current model uses 31 features and was retrained from
+the regenerated feature dataset.

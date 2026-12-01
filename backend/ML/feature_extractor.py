@@ -1,7 +1,10 @@
 import math
 import re
 import ipaddress
+from difflib import SequenceMatcher
 from urllib.parse import urlparse
+
+import tldextract
 
 SUSPICIOUS_KEYWORDS = {
     "login",
@@ -78,7 +81,7 @@ SUSPICIOUS_TLDS = {
     "country",
 }
 
-BRAND_KEYWORDS = [
+BRAND_NAMES = [
     "paypal",
     "amazon",
     "apple",
@@ -107,6 +110,32 @@ BRAND_KEYWORDS = [
     "fedex",
     "ups"
 ]
+
+OFFICIAL_BRAND_DOMAINS = {
+    "paypal": {"paypal.com"},
+    "amazon": {"amazon.com", "amazon.co.uk", "amazon.de", "amazon.in"},
+    "apple": {"apple.com"},
+    "google": {"google.com"},
+    "microsoft": {"microsoft.com"},
+    "facebook": {"facebook.com"},
+    "instagram": {"instagram.com"},
+    "linkedin": {"linkedin.com"},
+    "netflix": {"netflix.com"},
+    "steam": {"steampowered.com", "steamcommunity.com"},
+    "visa": {"visa.com"},
+    "mastercard": {"mastercard.com"},
+    "stripe": {"stripe.com"},
+    "wise": {"wise.com"},
+    "payoneer": {"payoneer.com"},
+    "binance": {"binance.com"},
+    "coinbase": {"coinbase.com"},
+    "icloud": {"icloud.com"},
+    "office365": {"office.com", "microsoft.com"},
+    "outlook": {"outlook.com", "live.com"},
+    "dhl": {"dhl.com"},
+    "fedex": {"fedex.com"},
+    "ups": {"ups.com"},
+}
 
 SUSPICIOUS_EXTENSIONS = {
     ".exe",
@@ -402,23 +431,80 @@ def extract_suspicious_character_ratio(url):
 
     return round(count / len(url), 4)
 
-def extract_brand_keyword_count(url):
-    """
-    Count trusted brand names using token matching.
-    """
-
-    url = url.lower()
-
-    tokens = re.split(r'[^a-zA-Z0-9]+', url)
-    tokens = [token for token in tokens if token]
-
-    matched = [
-        keyword
-        for keyword in BRAND_KEYWORDS
-        if keyword in tokens
+def _brand_matches_text(text):
+    tokens = [
+        token
+        for token in re.split(r"[^a-zA-Z0-9]+", text.lower())
+        if token
     ]
 
-    return len(matched)
+    return {
+        brand
+        for brand in BRAND_NAMES
+        if brand in tokens
+    }
+
+
+def _root_domain(hostname):
+    if not hostname:
+        return ""
+
+    extracted = tldextract.extract(hostname)
+
+    if extracted.domain and extracted.suffix:
+        return f"{extracted.domain}.{extracted.suffix}".lower()
+
+    return extracted.domain.lower()
+
+
+def extract_official_brand_domain(parsed_url):
+    root_domain = _root_domain(parsed_url.hostname)
+
+    return int(any(
+        root_domain in domains
+        for domains in OFFICIAL_BRAND_DOMAINS.values()
+    ))
+
+
+def extract_brand_in_hostname(parsed_url):
+    hostname = parsed_url.hostname or ""
+    return int(bool(_brand_matches_text(hostname)))
+
+
+def extract_brand_in_path(parsed_url):
+    return int(bool(_brand_matches_text(parsed_url.path)))
+
+
+def extract_brand_in_query(parsed_url):
+    return int(bool(_brand_matches_text(parsed_url.query)))
+
+
+def extract_brand_domain_mismatch(parsed_url):
+    hostname = parsed_url.hostname or ""
+    root_domain = _root_domain(hostname)
+    hostname_brands = _brand_matches_text(hostname)
+
+    return int(any(
+        root_domain not in OFFICIAL_BRAND_DOMAINS.get(brand, set())
+        for brand in hostname_brands
+    ))
+
+
+def extract_brand_lookalike(parsed_url):
+    root_label = _root_domain(parsed_url.hostname).split(".", 1)[0]
+
+    for brand in BRAND_NAMES:
+        if root_label == brand:
+            continue
+
+        if len(root_label) >= 4 and SequenceMatcher(
+            None,
+            root_label,
+            brand,
+        ).ratio() >= 0.8:
+            return 1
+
+    return 0
 
 def extract_at_symbol_presence(url):
     """
@@ -509,7 +595,12 @@ def extract_features(url):
 
         # Phishing Indicators
         "keyword_count": extract_keyword_count(url),
-        "brand_keyword_count": extract_brand_keyword_count(url),
+        "official_brand_domain": extract_official_brand_domain(parsed),
+        "brand_in_hostname": extract_brand_in_hostname(parsed),
+        "brand_in_path": extract_brand_in_path(parsed),
+        "brand_in_query": extract_brand_in_query(parsed),
+        "brand_domain_mismatch": extract_brand_domain_mismatch(parsed),
+        "brand_lookalike": extract_brand_lookalike(parsed),
         "url_shortener": extract_url_shortener(parsed),
         "port_number": extract_port_number(parsed),
         "suspicious_tld": extract_suspicious_tld(parsed),

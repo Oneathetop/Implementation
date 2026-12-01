@@ -65,7 +65,12 @@ FEATURE_NAMES = [
 
     # Phishing Intelligence
     "keyword_count",
-    "brand_keyword_count",
+    "official_brand_domain",
+    "brand_in_hostname",
+    "brand_in_path",
+    "brand_in_query",
+    "brand_domain_mismatch",
+    "brand_lookalike",
     "url_shortener",
     "port_number",
     "suspicious_tld",

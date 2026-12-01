@@ -57,8 +57,23 @@ FEATURE_DESCRIPTIONS = {
         "The URL contains phishing-related keywords such as login, verify, "
         "account, or password."
     ),
-    "brand_keyword_count": (
-        "The URL contains a recognizable brand name."
+    "official_brand_domain": (
+        "The URL uses an official domain associated with a recognized brand."
+    ),
+    "brand_in_hostname": (
+        "The URL hostname contains a recognized brand name."
+    ),
+    "brand_in_path": (
+        "The URL path contains a recognized brand name."
+    ),
+    "brand_in_query": (
+        "The URL query contains a recognized brand name."
+    ),
+    "brand_domain_mismatch": (
+        "A recognized brand appears in a hostname that is not its official domain."
+    ),
+    "brand_lookalike": (
+        "The domain name resembles a recognized brand name."
     ),
     "url_shortener": (
         "The URL-shortener feature contributed to the classification."
@@ -146,6 +161,29 @@ def _format_reason(
         else:
             description = (
                 "The top-level-domain feature contributed to the model's "
+                "phishing classification."
+            )
+
+    elif feature_name == "official_brand_domain":
+        if feature_value == 1:
+            description = (
+                "The URL uses an official domain associated with a "
+                "recognized brand."
+            )
+        else:
+            description = (
+                "The official-brand-domain feature contributed to the "
+                "model's phishing classification."
+            )
+
+    elif feature_name == "brand_lookalike":
+        if feature_value == 1:
+            description = (
+                "The domain name resembles a recognized brand name."
+            )
+        else:
+            description = (
+                "The brand-lookalike feature contributed to the model's "
                 "phishing classification."
             )
 
