@@ -35,7 +35,7 @@ The features cover URL structure, domain and protocol characteristics, character
 
 The preprocessing and feature-generation steps are implemented in [`preprocess.py`](../backend/ml/preprocess.py) and [`build_features.py`](../backend/ml/build_features.py):
 
-1. Load the Excel dataset. If `curated_urls.csv` exists, append its rows.
+1. Load the Excel dataset. If `curated_urls.csv` exists, curated rows replace raw rows with the same URL, then are appended.
 2. Verify that `URL` and `label` are present, then discard all other source columns.
 3. Remove rows missing either retained field and deduplicate by URL.
 4. Save the resulting URL/label records as `datasets/processed/clean_urls.csv`.

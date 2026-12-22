@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title description">
+  <title id="title">QR XAI Phishing Detection Use Case Diagram</title>
+  <desc id="description">UML-style use case diagram showing a user entering a URL, scanning a live QR code, uploading a QR image, and viewing the assessment. Camera and gallery capabilities support QR scanning and image upload. QR values are decoded locally before the URL is analyzed by the backend.</desc>
+  <defs>
+    <marker id="include-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#61778b"/>
+    </marker>
+    <style>
+      .title { font: 700 29px "Segoe UI", Arial, sans-serif; fill: #182b3a; }
+      .subtitle { font: 15px "Segoe UI", Arial, sans-serif; fill: #526779; }
+      .boundary-title { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #26445d; }
+      .actor-label { font: 600 15px "Segoe UI", Arial, sans-serif; fill: #304a60; }
+      .usecase-text { font: 600 14px "Segoe UI", Arial, sans-serif; fill: #243f55; }
+      .relationship-label { font: 12px "Segoe UI", Arial, sans-serif; fill: #526779; }
+      .note { font: 13px "Segoe UI", Arial, sans-serif; fill: #526779; }
+      .boundary { fill: #fbfdff; stroke: #7894aa; stroke-width: 2; rx: 16; }
+      .usecase { fill: #f1f7fb; stroke: #6f9aba; stroke-width: 1.6; }
+      .internal { fill: #f4f8f5; stroke: #82a994; }
+      .association { fill: none; stroke: #72889a; stroke-width: 1.6; }
+      .include { fill: none; stroke: #61778b; stroke-width: 1.5; stroke-dasharray: 7 6; marker-end: url(#include-arrow); }
+    </style>
+  </defs>
+
+  <rect width="1400" height="900" fill="#f8fafc"/>
+  <text class="title" x="48" y="52">QR XAI Phishing Detection — Use Case Diagram</text>
+  <text class="subtitle" x="48" y="80">User interactions with the Flutter client and prediction backend</text>
+
+  <rect class="boundary" x="270" y="120" width="860" height="690" rx="16"/>
+  <text class="boundary-title" x="300" y="156">QR XAI Phishing Detection System</text>
+
+  <g aria-label="User actor">
+    <circle cx="142" cy="320" r="22" fill="#fff" stroke="#405c73" stroke-width="2.5"/>
+    <path d="M142 342 V405 M108 365 H176 M142 405 L116 444 M142 405 L168 444" fill="none" stroke="#405c73" stroke-width="2.5" stroke-linecap="round"/>
+    <text class="actor-label" x="142" y="475" text-anchor="middle">User</text>
+  </g>
+
+  <g aria-label="Device camera and gallery actor">
+    <circle cx="1265" cy="320" r="22" fill="#fff" stroke="#405c73" stroke-width="2.5"/>
+    <path d="M1265 342 V405 M1231 365 H1299 M1265 405 L1239 444 M1265 405 L1291 444" fill="none" stroke="#405c73" stroke-width="2.5" stroke-linecap="round"/>
+    <text class="actor-label" x="1265" y="475" text-anchor="middle">Device camera</text>
+    <text class="actor-label" x="1265" y="496" text-anchor="middle">/ gallery</text>
+  </g>
+
+  <ellipse class="usecase" cx="490" cy="230" rx="140" ry="43"/>
+  <text class="usecase-text" x="490" y="235" text-anchor="middle">Enter URL manually</text>
+
+  <ellipse class="usecase" cx="490" cy="350" rx="140" ry="43"/>
+  <text class="usecase-text" x="490" y="355" text-anchor="middle">Scan live QR code</text>
+
+  <ellipse class="usecase" cx="490" cy="470" rx="140" ry="43"/>
+  <text class="usecase-text" x="490" y="475" text-anchor="middle">Upload QR image</text>
+
+  <ellipse class="usecase internal" cx="800" cy="410" rx="125" ry="45"/>
+  <text class="usecase-text" x="800" y="405" text-anchor="middle">Decode QR locally</text>
+  <text class="relationship-label" x="800" y="426" text-anchor="middle">on device</text>
+
+  <ellipse class="usecase internal" cx="800" cy="555" rx="125" ry="45"/>
+  <text class="usecase-text" x="800" y="550" text-anchor="middle">Analyze URL</text>
+  <text class="relationship-label" x="800" y="571" text-anchor="middle">POST /predict</text>
+
+  <ellipse class="usecase internal" cx="800" cy="680" rx="145" ry="45"/>
+  <text class="usecase-text" x="800" y="675" text-anchor="middle">Classify URL + assess risk</text>
+  <text class="relationship-label" x="800" y="696" text-anchor="middle">Random Forest · risk bands</text>
+
+  <ellipse class="usecase internal" cx="1035" cy="555" rx="85" ry="55"/>
+  <text class="usecase-text" x="1035" y="544" text-anchor="middle">Generate</text>
+  <text class="usecase-text" x="1035" y="563" text-anchor="middle">explanation +</text>
+  <text class="usecase-text" x="1035" y="582" text-anchor="middle">recommendation</text>
+
+  <ellipse class="usecase" cx="490" cy="680" rx="140" ry="45"/>
+  <text class="usecase-text" x="490" y="675" text-anchor="middle">View assessment</text>
+  <text class="relationship-label" x="490" y="696" text-anchor="middle">result, risk, explanation</text>
+
+  <path class="association" d="M176 365 L350 250"/>
+  <path class="association" d="M176 376 L350 350"/>
+  <path class="association" d="M176 390 L350 460"/>
+  <path class="association" d="M176 411 L350 655"/>
+  <path class="association" d="M1180 355 L630 350"/>
+  <path class="association" d="M1180 385 L630 470"/>
+
+  <path class="include" d="M630 350 C650 350 660 390 675 405"/>
+  <text class="relationship-label" x="644" y="380">«include»</text>
+  <path class="include" d="M630 470 C650 470 660 430 675 415"/>
+  <text class="relationship-label" x="644" y="452">«include»</text>
+  <path class="include" d="M630 230 C690 230 690 190 800 190 V510"/>
+  <text class="relationship-label" x="690" y="212">«include»</text>
+  <path class="include" d="M800 455 V510"/>
+  <text class="relationship-label" x="812" y="488">«include»</text>
+  <path class="include" d="M800 600 V635"/>
+  <text class="relationship-label" x="812" y="625">«include»</text>
+  <path class="include" d="M925 555 H950"/>
+  <text class="relationship-label" x="932" y="535">«include»</text>
+  <path class="include" d="M675 555 C640 575 620 625 630 645"/>
+  <text class="relationship-label" x="631" y="596">«include»</text>
+
+  <rect x="300" y="754" width="800" height="36" rx="8" fill="#f3f6f8" stroke="#d4dee5"/>
+  <text class="note" x="320" y="778">QR images are decoded on-device; only the decoded URL is sent to the backend for analysis.</text>
+</svg>

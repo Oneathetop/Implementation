@@ -7,6 +7,7 @@ https://support.microsoft.com/en-us,1,legitimate hard negative
 https://www.apple.com/support/,1,legitimate hard negative
 https://www.python.org/downloads/,1,legitimate complex URL
 https://www.nasa.gov/missions/,1,legitimate complex URL
+https://lms.apiit.lk/admin/tool/dataprivacy/summary.php,1,legitimate hard negative
 https://facebok-login.com,0,synthetic brand lookalike
 https://paypal-security-check.example.net/login?session=984321&verify=1,0,synthetic phishing pattern
 http://198.51.100.24/secure/login.php?account=verify,0,synthetic phishing pattern

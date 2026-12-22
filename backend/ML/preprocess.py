@@ -14,7 +14,7 @@ def load_dataset():
 
     if CURATED_DATASET.exists():
         curated_df = pd.read_csv(CURATED_DATASET)
-        df = pd.concat([df, curated_df], ignore_index=True)
+        df = merge_curated_rows(df, curated_df)
         print(f"Curated rows added: {len(curated_df)}")
 
     print("Dataset loaded successfully.")
@@ -22,6 +22,18 @@ def load_dataset():
     print(f"Columns: {len(df.columns)}")
 
     return df
+
+
+def merge_curated_rows(df, curated_df):
+    """
+    Let curated labels override raw records for the same URL.
+    """
+
+    curated_urls = curated_df["URL"].dropna().unique()
+    raw_df = df[~df["URL"].isin(curated_urls)]
+
+    return pd.concat([raw_df, curated_df], ignore_index=True)
+
 
 def validate_dataset(df):
     """
