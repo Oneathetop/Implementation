@@ -125,7 +125,13 @@ python -m ml.train_RF_model
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-The preprocessing command expects `datasets/raw/PhiUSIIL_Phishing_URL_Dataset.xlsx`; `curated_urls.csv` is optional. To evaluate the two classifiers with the current data, run `python -m ml.cross_validate_models` from `backend`.
+The preprocessing command expects `datasets/raw/PhiUSIIL_Phishing_URL_Dataset.xlsx`; `curated_urls.csv` is optional and is merged when present. To rebuild the clean and feature datasets, print the current 5-fold cross-validation results for both classifiers, and retrain the deployed Random Forest model in one run, use this from `backend`:
+
+```powershell
+python -m ml.reproduce_ml_results
+```
+
+This runs the existing preprocessing, feature extraction, cross-validation, and Random Forest training implementations in sequence. It overwrites `datasets/processed/clean_urls.csv`, `datasets/processed/feature_dataset.csv`, and `models/random_forest_model.joblib`. Install the pinned dependencies in `requirements.txt` first for the closest repeatability; the input workbook and optional curated URLs must also match.
 
 In another terminal, prepare and run the Flutter app:
 
