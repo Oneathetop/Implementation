@@ -537,6 +537,22 @@ def extract_slash_count(parsed_url):
 
     return parsed_url.path.count("/")
 
+def find_suspicious_file_extension(parsed_url):
+    """
+    Return a suspicious file extension found at the end of the URL path.
+    """
+
+    path = parsed_url.path.lower()
+
+    return next(
+        (
+            extension
+            for extension in SUSPICIOUS_EXTENSIONS
+            if path.endswith(extension)
+        ),
+        None,
+    )
+
 def extract_suspicious_file_extension(parsed_url):
     """
     Detect suspicious downloadable file extensions in the URL path.
@@ -547,9 +563,7 @@ def extract_suspicious_file_extension(parsed_url):
         1 if a suspicious extension is present, otherwise 0.
     """
 
-    path = parsed_url.path.lower()
-
-    return int(any(path.endswith(ext) for ext in SUSPICIOUS_EXTENSIONS))
+    return int(find_suspicious_file_extension(parsed_url) is not None)
 
 def extract_fragment_presence(parsed_url):
     """

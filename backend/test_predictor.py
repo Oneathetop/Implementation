@@ -13,7 +13,7 @@ class PredictorTests(unittest.TestCase):
         self.assertEqual(result["prediction"], "Safe")
         self.assertLess(result["risk_score"], 0.5)
 
-    def _predict_with_score(self, score):
+    def _predict_with_score(self, score, url="https://example.com"):
         with (
             patch(
                 "services.predictor.random_forest_model.predict",
@@ -28,7 +28,33 @@ class PredictorTests(unittest.TestCase):
                 return_value=[],
             ),
         ):
-            return predict_url("https://example.com")
+            return predict_url(url)
+
+    def test_detected_file_extension_is_returned_separately_from_model_result(self):
+        for url, extension in (
+            ("https://example.com/download/setup.EXE?source=mail", ".exe"),
+            ("https://example.com/download/app.apk", ".apk"),
+        ):
+            with self.subTest(extension=extension):
+                result = self._predict_with_score(0.2, url)
+
+                self.assertEqual(
+                    result["detected_file_extensions"],
+                    [extension],
+                )
+                self.assertEqual(result["prediction"], "Safe")
+                self.assertEqual(
+                    result["risk_category"],
+                    "No Strong Indicators",
+                )
+
+    def test_file_extension_in_query_is_not_reported(self):
+        result = self._predict_with_score(
+            0.2,
+            "https://example.com/download?file=setup.exe",
+        )
+
+        self.assertEqual(result["detected_file_extensions"], [])
 
     def test_score_below_review_threshold_is_not_called_safe(self):
         result = self._predict_with_score(0.3999)

@@ -603,6 +603,10 @@ class ResultScreen extends StatelessWidget {
     final explanations = rawExplanation is List
         ? rawExplanation.map((item) => item.toString()).toList()
         : <String>[];
+    final rawDetectedFileExtensions = result['detected_file_extensions'];
+    final detectedFileExtensions = rawDetectedFileExtensions is List
+        ? rawDetectedFileExtensions.map((item) => item.toString()).toList()
+        : <String>[];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Risk Analysis Result')),
@@ -657,6 +661,19 @@ class ResultScreen extends StatelessWidget {
                 icon: Icons.link,
                 child: SelectableText(url),
               ),
+              if (detectedFileExtensions.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _SectionCard(
+                  title: 'File type detected',
+                  icon: Icons.warning_amber_rounded,
+                  child: Text(
+                    'The URL path ends with '
+                    '${detectedFileExtensions.join(', ')}. This file type '
+                    'can be risky, but its presence alone does not mean the '
+                    'URL is malicious.',
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               _SectionCard(
                 title: riskCategory == 'No Strong Indicators'

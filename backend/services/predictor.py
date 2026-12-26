@@ -1,10 +1,14 @@
 from pathlib import Path
+from urllib.parse import urlparse
 
 import joblib
 import pandas as pd
 
 from ml.config import FEATURE_NAMES
-from ml.feature_extractor import extract_features
+from ml.feature_extractor import (
+    extract_features,
+    find_suspicious_file_extension,
+)
 
 from services.explainer import explain_prediction
 from services.risk import HIGH_RISK_THRESHOLD, REVIEW_THRESHOLD
@@ -42,6 +46,9 @@ def predict_url(url: str) -> dict:
         raise ValueError("URL cannot be empty.")
 
     extracted_features = extract_features(original_url)
+    detected_file_extension = find_suspicious_file_extension(
+        urlparse(original_url)
+    )
 
     feature_row = {
         feature_name: extracted_features[feature_name]
@@ -108,5 +115,10 @@ def predict_url(url: str) -> dict:
         "risk_level": risk_level,
         "risk_color": risk_color,
         "explanation": explanation,
+        "detected_file_extensions": (
+            [detected_file_extension]
+            if detected_file_extension is not None
+            else []
+        ),
         "recommendation": recommendation,
     }
