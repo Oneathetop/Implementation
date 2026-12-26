@@ -75,8 +75,8 @@
   <text class="node-title" x="1287" y="235">Risk + XAI response</text>
   <text class="body" x="1287" y="264">Risk bands: ≥0.70 high</text>
   <text class="body" x="1287" y="287">≥0.40 medium · otherwise low</text>
-  <text class="body" x="1287" y="316">Malicious: SHAP reasons</text>
-  <text class="body" x="1287" y="339">Safe: generic explanation</text>
+  <text class="body" x="1287" y="316">Suspicious/high: SHAP reasons</text>
+  <text class="body" x="1287" y="339">Low: generic cautionary note</text>
   <text class="small" x="1287" y="365">Recommendation + response fields</text>
 
   <path class="flow" d="M400 300 H485"/>

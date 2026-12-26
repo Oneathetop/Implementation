@@ -7,6 +7,7 @@ from ml.config import FEATURE_NAMES
 from ml.feature_extractor import extract_features
 
 from services.explainer import explain_prediction
+from services.risk import HIGH_RISK_THRESHOLD, REVIEW_THRESHOLD
 
 MODEL_PATH = (
     Path(__file__).resolve().parents[1]
@@ -67,14 +68,16 @@ def predict_url(url: str) -> dict:
 
     prediction = "Malicious" if predicted_label == 0 else "Safe"
 
-    if phishing_probability >= 0.70:
+    if phishing_probability >= HIGH_RISK_THRESHOLD:
+        risk_category = "Likely Phishing"
         risk_level = "High Risk"
         risk_color = "red"
         recommendation = (
-            "Do not open this link. "
-            "Verify the source before continuing."
+            "The model assigned this URL a high phishing score. "
+            "Avoid opening it and verify the source through a trusted channel."
         )
-    elif phishing_probability >= 0.40:
+    elif phishing_probability >= REVIEW_THRESHOLD:
+        risk_category = "Suspicious"
         risk_level = "Medium Risk"
         risk_color = "amber"
         recommendation = (
@@ -82,23 +85,24 @@ def predict_url(url: str) -> dict:
             "before opening."
         )
     else:
+        risk_category = "No Strong Indicators"
         risk_level = "Low Risk"
         risk_color = "green"
         recommendation = (
-            "No major suspicious patterns were detected, "
-            "but always verify unknown QR codes."
+            "No strong phishing indicators were detected. This is not "
+            "a guarantee that the URL is safe; verify unknown links."
         )
 
     explanation = explain_prediction(
         model=random_forest_model,
         input_data=input_data,
-        predicted_label=predicted_label,
         phishing_probability=phishing_probability,
     )
 
     return {
         "url": original_url,
         "prediction": prediction,
+        "risk_category": risk_category,
         "decision_source": "machine_learning",
         "risk_score": round(phishing_probability, 4),
         "risk_level": risk_level,

@@ -545,12 +545,35 @@ class ResultScreen extends StatelessWidget {
 
   IconData _riskIcon(String? prediction) {
     switch (prediction?.toLowerCase()) {
-      case 'malicious':
+      case 'likely phishing':
         return Icons.warning_amber_rounded;
-      case 'safe':
+      case 'suspicious':
+        return Icons.error_outline;
+      case 'no strong indicators':
         return Icons.check_circle_outline;
       default:
         return Icons.help_outline;
+    }
+  }
+
+  String _riskCategory(
+    String? category,
+    String prediction,
+    String riskLevel,
+  ) {
+    if (category != null) {
+      return category;
+    }
+
+    switch (riskLevel.toLowerCase()) {
+      case 'high risk':
+        return 'Likely Phishing';
+      case 'medium risk':
+        return 'Suspicious';
+      default:
+        return prediction.toLowerCase() == 'malicious'
+            ? 'Likely Phishing'
+            : 'No Strong Indicators';
     }
   }
 
@@ -566,6 +589,11 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final prediction = result['prediction']?.toString() ?? 'Unknown';
     final riskLevel = result['risk_level']?.toString() ?? 'Unknown Risk';
+    final riskCategory = _riskCategory(
+      result['risk_category']?.toString(),
+      prediction,
+      riskLevel,
+    );
     final riskColor = _riskColor(result['risk_color']?.toString());
     final url = result['url']?.toString() ?? 'No URL found';
     final recommendation =
@@ -591,14 +619,18 @@ class ResultScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(_riskIcon(prediction), size: 48, color: riskColor),
+                      Icon(
+                        _riskIcon(riskCategory),
+                        size: 48,
+                        color: riskColor,
+                      ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              riskLevel,
+                              riskCategory,
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
@@ -606,10 +638,10 @@ class ResultScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text('Prediction: $prediction'),
+                            Text('Risk level: $riskLevel'),
                             const SizedBox(height: 4),
                             Text(
-                              'Phishing probability: '
+                              'Model phishing score: '
                               '${_formatRiskScore(result['risk_score'])}',
                             ),
                           ],
@@ -627,9 +659,9 @@ class ResultScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _SectionCard(
-                title: prediction.toLowerCase() == 'malicious'
-                    ? 'Why was this flagged?'
-                    : 'Model explanation',
+                title: riskCategory == 'No Strong Indicators'
+                    ? 'Assessment details'
+                    : 'Why was this flagged?',
                 icon: Icons.psychology_outlined,
                 child: explanations.isEmpty
                     ? const Text('No explanation was returned.')

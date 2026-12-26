@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ml.config import FEATURE_NAMES
+from services.risk import REVIEW_THRESHOLD
 
 
 FEATURE_DESCRIPTIONS = {
@@ -204,7 +205,6 @@ def _format_reason(
 def explain_prediction(
     model: Any,
     input_data: pd.DataFrame,
-    predicted_label: int,
     phishing_probability: float,
     max_reasons: int = 5,
 ) -> list[str]:
@@ -212,13 +212,17 @@ def explain_prediction(
     Generate local explanations for one URL prediction.
 
     Label 0 is treated as phishing, matching the project's
-    Random Forest evaluation code.
+    Random Forest evaluation code. Feature explanations are generated
+    for every score in the suspicious-or-higher risk bands, regardless
+    of the model's separate binary class prediction.
     """
 
-    if predicted_label != 0:
+    if phishing_probability < REVIEW_THRESHOLD:
         return [
-            "The model did not identify strong phishing indicators "
-            "for this URL."
+            f"The model assigned this URL a {phishing_probability:.2%} "
+            "phishing score.",
+            "No strong phishing indicators were identified. This is not "
+            "a guarantee that the URL is safe.",
         ]
 
     if list(input_data.columns) != FEATURE_NAMES:
@@ -261,9 +265,8 @@ def explain_prediction(
 
     explanations = [
         (
-            f"The model estimated a "
-            f"{phishing_probability:.2%} probability that this URL "
-            "is phishing."
+            f"The model assigned this URL a "
+            f"{phishing_probability:.2%} phishing score."
         )
     ]
 
@@ -280,9 +283,8 @@ def explain_prediction(
 
     if len(explanations) == 1:
         explanations.append(
-            "The Random Forest classified the URL as phishing, "
-            "but no individual feature had a strong positive local "
-            "contribution."
+            "The score is in an elevated risk band, but no individual "
+            "feature had a strong positive local contribution."
         )
 
     return explanations

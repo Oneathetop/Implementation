@@ -88,15 +88,15 @@ Example request:
 }
 ```
 
-The response includes the submitted URL, `prediction` (`Malicious` or `Safe`), `decision_source`, phishing `risk_score`, `risk_level`, `risk_color`, a list of explanations, and a recommended action. The score is the model’s probability for class 0, rounded to four decimal places. Risk bands are fixed: **High** at 0.70 or above, **Medium** at 0.40–0.6999, and **Low** below 0.40.
+The response includes the submitted URL, `prediction` (the model's binary class, `Malicious` or `Safe`), `risk_category`, `decision_source`, phishing `risk_score`, `risk_level`, `risk_color`, a list of explanations, and a recommended action. `risk_category` is the user-facing score-based assessment: **Likely Phishing** at 0.70 or above, **Suspicious** from 0.40 to below 0.70, and **No Strong Indicators** below 0.40. The category is independent of the binary class so a medium score can be surfaced as Suspicious even when the model's binary class is Safe. The score is the model's class-0 output rounded to four decimal places; it is not calibrated and should not be interpreted as a guaranteed real-world probability.
 
 The predictor extracts features in the configured order, checks that the saved model’s feature names match that order, then predicts. The API enables permissive CORS (`*`), which is convenient for a prototype but should be restricted to trusted client origins before production use. Empty URLs are rejected in prediction logic, but the route does not translate that exception into a dedicated client-error response.
 
 ### 1.7 Explainable AI (XAI) integration
 
-For malicious predictions, [`explainer.py`](../backend/services/explainer.py) uses SHAP’s `TreeExplainer` with the Random Forest. It selects the explanation values for the phishing class (label 0), ranks positive local contributions, and returns up to five feature-based reasons, including each observed feature value and its contribution toward phishing. The explanation also includes the model-estimated phishing probability.
+For suspicious and high-risk scores, [`explainer.py`](../backend/services/explainer.py) uses SHAP’s `TreeExplainer` with the Random Forest, regardless of the model's binary class. It selects the explanation values for the phishing class (label 0), ranks positive local contributions, and returns up to five feature-based reasons, including each observed feature value and its contribution toward phishing. The explanation also includes the model phishing score.
 
-For predictions classified as safe, the current implementation returns a short generic explanation rather than computing a local SHAP explanation. Risk level is derived from the probability thresholds described above; probabilities are not calibrated by a separate calibration step.
+For scores below 0.40, the API returns a generic explanation that says no strong indicators were identified and cautions that this does not guarantee safety. Risk bands are derived from the thresholds described above; scores are not calibrated by a separate calibration step, so these thresholds should be validated against a representative held-out dataset before production use.
 
 ## 2. Frontend UI Integration of the Flutter Mobile Application
 
@@ -106,7 +106,7 @@ The Flutter client in [`main.dart`](../mobile_app/lib/main.dart) provides three 
 - **Live QR scan:** camera scanning via `mobile_scanner`; the decoded value is submitted as the URL.
 - **QR image upload:** select an image from the gallery with `image_picker`, then decode its QR code on-device before submitting the URL.
 
-The client sends `POST /predict` with JSON containing the URL, waits up to 30 seconds, and presents the response on a results screen. The result view displays the prediction, phishing probability, color-coded risk level, analyzed URL, explanation list, and recommendation. Loading states and user-facing messages cover empty input, scan/image errors, invalid responses, and backend connection failures.
+The client sends `POST /predict` with JSON containing the URL, waits up to 30 seconds, and presents the response on a results screen. The result view displays the score-based risk category, model phishing score, color-coded risk level, analyzed URL, explanation list, and recommendation. Loading states and user-facing messages cover empty input, scan/image errors, invalid responses, and backend connection failures.
 
 The backend base URL is supplied through the `API_BASE_URL` Dart define. If omitted, the current default is `http://192.168.1.3:8000`; that address must be reachable from the device and should be replaced for another development network or deployment.
 
